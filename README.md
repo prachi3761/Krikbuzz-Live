@@ -14,4 +14,13 @@ Ball history keeps the current and previous game. Innings summary: GET /api/matc
 Scaling: set REDIS_URL, then run instances on different PORTs against the same database.
 Also included: wicket push alerts (log in, tap "Wicket alerts"), offline score and recent balls, voice Ask (browser support varies).
 Push and offline need https or localhost. iPhone push needs the app added to the Home Screen.
-Run a single instance only: the simulator and rate limit live in process memory.
+The failed-login limit is counted per instance.
+
+## Tests
+    npm test                  # unit tests, no database needed
+    npm run test:contract     # needs a running server; set BASE_URL for the live link
+
+## Walkthrough notes
+- Reconnect: the client sends its last seq; stored balls are sent first and live ones queue behind them.
+- No invented stats: code computes every number from stored balls; the LLM only picks the question type.
+- At 100,000 fans (expected, not load tested): socket fan-out, reconnect storms and leaderboard refetches.

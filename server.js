@@ -155,10 +155,14 @@ app.post('/api/auth/signup', async (req, res) => {
     [email.toLowerCase(), name.trim().slice(0, 30), await bcrypt.hash(password, 10)]);
   u ? res.status(201).json(session(u)) : fail(res, 409, 'Email already registered');
 });
+const failures = new Map(); // failed logins per address and email, per instance
 app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body || {};
+  const key = `${req.ip} ${String(email).toLowerCase()}`, now = Date.now();
+  const recent = (failures.get(key) || []).filter(t => now - t < 15 * 60000);
+  if (recent.length >= 10) return fail(res, 429, 'Too many failed logins. Try again in 15 minutes.');
   const [u] = await q('SELECT * FROM users WHERE email=$1', [String(email).toLowerCase()]);
-  u && await bcrypt.compare(String(password), u.hash) ? res.json(session(u)) : fail(res, 401, 'Wrong email or password');
+  u && await bcrypt.compare(String(password), u.hash) ? res.json(session(u)) : (failures.set(key, [...recent, now]), fail(res, 401, 'Wrong email or password'));
 });
 app.get('/api/matches', async (_, res) => res.json({ matches: [{ id: M, title: TEAMS.join(' vs '), live: true, seq: (await state()).seq }] }));
 app.get('/api/matches/:id/balls', async (req, res) => res.json({ balls: await ballsSince(M, parseInt(req.query.since) || 0) }));
