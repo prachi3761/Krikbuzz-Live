@@ -3,6 +3,7 @@
 **A Real-Time Cricket Match Centre**
 
 Krikbuzz Live is a mobile-first, real-time cricket platform that brings live scores, ball-by-ball commentary, fan predictions, leaderboards, real-time chat and AI-powered match insights together in one place.
+ live server : krikbuzz-live-1-8l1p.onrender.com
 
 ## ✨ Features
 
